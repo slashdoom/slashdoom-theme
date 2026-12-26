@@ -4,11 +4,21 @@
 {{ $color := .color | default "currentColor" }}
 {{ $iconRes := resources.Get (printf "svg/ionicons/%s.svg" $icon) }}
 {{ $iconCon := ($iconRes.Content) }}
-{{ $svg := (replaceRE `^.*?>(.*?)<\/svg>$` "$1" $iconCon) }}
+{{ $viewBox := "0 0 512 512" }}
+{{ with findRE `viewBox="[^"]+"` $iconCon }}
+  {{ $viewBox = replaceRE `viewBox="([^"]+)"` "$1" (index . 0) }}
+{{ end }}
+{{ $svg := replaceRE `(?s)^.*?<svg\b[^>]*>` "" $iconCon }}
+{{ $svg = replaceRE `(?s)</svg>\s*$` "" $svg }}
+{{ $svg = replaceRE `fill="black"` (printf `fill="%s"` $color) $svg }}
+{{ $svg = replaceRE `fill="#000000"` (printf `fill="%s"` $color) $svg }}
+{{ $svg = replaceRE `fill="#000"` (printf `fill="%s"` $color) $svg }}
+{{ $svg = replaceRE `stroke:#000` (printf `stroke:%s` $color) $svg }}
+{{ $svg = replaceRE `stroke="#000"` (printf `stroke="%s"` $color) $svg }}
 {{ (printf `<svg
     xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 512 512"
+    viewBox="%s"
     width="%s"
     height="%s"
     fill="%s"
-  >%s</svg>` $width $height $color $svg) | safeHTML }}
+  >%s</svg>` $viewBox $width $height $color $svg) | safeHTML }}

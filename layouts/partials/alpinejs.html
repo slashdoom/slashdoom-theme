@@ -19,6 +19,41 @@
         }
     }
 
+    function copyLink(url) {
+        return {
+            copied: false,
+            async copy() {
+                let copied = false;
+                try {
+                    if (navigator.clipboard && window.isSecureContext) {
+                        await navigator.clipboard.writeText(url);
+                        copied = true;
+                    }
+                } catch (err) {
+                    copied = false;
+                }
+                if (!copied) {
+                    const input = document.createElement("textarea");
+                    input.value = url;
+                    input.readOnly = true;
+                    input.style.position = "absolute";
+                    input.style.left = "-9999px";
+                    document.body.appendChild(input);
+                    input.select();
+                    copied = document.execCommand("copy");
+                    document.body.removeChild(input);
+                }
+                if (!copied) {
+                    this.copied = false;
+                    return;
+                }
+                this.copied = true;
+                clearTimeout(this._copiedTimer);
+                this._copiedTimer = setTimeout(() => { this.copied = false; }, 1600);
+            },
+        }
+    }
+
     function clickable() {
         return {
             clicked(url, newWindow = false) {

@@ -85,3 +85,16 @@ img.portrait {
 .cheatsheet-toc #TableOfContents ul {
     margin-left: 1rem;
 }
+
+[x-cloak] {
+    display: none !important;
+}
+
+.footer-links .copy-link {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    cursor: pointer;
+    line-height: 0;
+}

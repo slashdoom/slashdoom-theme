@@ -1,8 +1,8 @@
 {{ if or .Params.socialShare (and .Site.Params.socialShare (ne .Params.socialShare false)) }}
 <span>
     <span class="icon">
-        <a href="https://twitter.com/share?url={{ .Permalink }}&amp;text={{ .Title }}{{ with .Site.Author.twitter }}&amp;via={{ . }}{{ end }}" target="_blank" rel="noopener noreferrer" title="Share on Twitter">
-            {{ partial "ionicon" (dict "icon" "logo-twitter")}}
+        <a href="https://x.com/intent/tweet?url={{ .Permalink }}&amp;text={{ .Title }}{{ with .Site.Author.twitter }}&amp;via={{ . }}{{ end }}" target="_blank" rel="noopener noreferrer" title="Share on X">
+            {{ partial "ionicon" (dict "icon" "logo-x")}}
         </a>
     </span>
     <span class="icon">
@@ -25,10 +25,11 @@
             {{ partial "ionicon" (dict "icon" "logo-linkedin")}}
         </a>
     </span>
-    <span class="icon">
-        <a href="https://www.pinterest.com/pin/create/button/?url={{ .Permalink }}&amp;description={{ .Title }}" target="_blank" rel="noopener noreferrer" title="Share on Pinterest">
-            {{ partial "ionicon" (dict "icon" "logo-pinterest")}}
-        </a>
+    <span class="icon" x-data="copyLink({{ .Permalink | jsonify }})">
+        <button type="button" class="copy-link has-text-link" @click="copy()" :title="copied ? 'Copied' : 'Copy link'" :aria-label="copied ? 'Copied' : 'Copy link'">
+            <span x-show="!copied">{{ partial "ionicon" (dict "icon" "copy") }}</span>
+            <span x-cloak x-show="copied">{{ partial "ionicon" (dict "icon" "checkmark") }}</span>
+        </button>
     </span>
 </span>
 {{ end }}

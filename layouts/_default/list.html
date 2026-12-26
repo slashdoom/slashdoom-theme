@@ -1,10 +1,26 @@
 {{ define "main" }}
   <div class="content">
     <div class="section">
+      {{ with .Content }}
+        <div class="box">
+          {{ . }}
+        </div>
+      {{ end }}
       <div class="posts-list">
-        {{ $pag := .Paginate (where site.RegularPages "Type" "in" .Type) }}
+        {{ $pages := .Pages }}
+        {{ if eq .Kind "section" }}
+          {{ $pages = where site.RegularPages "Type" .Type }}
+        {{ end }}
+        {{ if eq .Type "cheatsheets" }}
+          {{ $pages = $pages.ByWeight }}
+        {{ end }}
+        {{ $pag := .Paginate $pages }}
         {{ range $pag.Pages }}
-          {{ partial "post_preview" . }}
+          {{ if eq .Type "cheatsheets" }}
+            {{ partial "cheatsheet_preview" . }}
+          {{ else }}
+            {{ partial "post_preview" . }}
+          {{ end }}
         {{ end }}
       </div>
 
@@ -12,12 +28,12 @@
           <ul class="pager main-pager">
             {{ if .Paginator.HasPrev }}
               <li class="previous">
-                <a href="{{ .Permalink }}page/{{ .Paginator.Prev.PageNumber }}/">&larr; {{ i18n "newerPosts" }}</a>
+                <a href="{{ .Paginator.Prev.URL }}">&larr; Newer</a>
               </li>
             {{ end }}
             {{ if .Paginator.HasNext }}
               <li class="next">
-                <a href="{{ .Permalink }}page/{{ .Paginator.Next.PageNumber }}/">{{ i18n "olderPosts" }} &rarr;</a>
+                <a href="{{ .Paginator.Next.URL }}">Older &rarr;</a>
               </li>
             {{ end }}
           </ul>

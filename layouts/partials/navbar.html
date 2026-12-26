@@ -1,10 +1,9 @@
 <nav x-data="{ drop: false }" class="navbar" role="navigation" aria-label="main navigation">
   <div class="navbar-brand">
-      <a class="navbar-item" href="{{.Site.BaseURL | relURL}}">
-          <!-- .Site.Params.header.navbarTitle -->
+      <a class="navbar-item" href="{{ "/" | relLangURL }}">
           {{- if .Site.Params.logo }}
               {{ $logo := ( print "img/" .Site.Params.logo ) }}
-              <img src="{{ $logo | relURL }}">
+              <img src="{{ $logo | relURL }}" alt="{{ .Site.Title }}">
           {{- else }}
               <p class="title is-family-code is-5 has-text-white-ter has-text-weight-semibold">{{ .Site.Title }}</p>
           {{- end }}
@@ -24,8 +23,6 @@
   </div>
 
   <div id="navbarBulma" class="navbar-menu" :class="{ 'is-active': drop }">
-      <!-- This "nav-menu" is hidden on mobile -->
-      <!-- Add the modifier "is-active" to display it on mobile -->
       <div class="navbar-start">
           <div class="navbar-item">
               {{ $currentPage := . }}
@@ -48,7 +45,7 @@
 
       <div class="navbar-end">
           {{ if .Site.Author.github}}
-          <a class="navbar-item" target="blank" href="https://github.com/{{.Site.Author.github}}">
+          <a class="navbar-item" target="_blank" rel="noopener noreferrer" href="https://github.com/{{.Site.Author.github}}" aria-label="GitHub">
             <div>
                 {{ partial "ionicon" (dict "icon" "logo-github" )}}
             </div>
@@ -56,14 +53,14 @@
           {{ end }}
 
           {{ if .Site.Params.twitter}}
-          <a class="navbar-item" target="blank" href="https://twitter.com/{{.Site.Params.twitter}}">
+          <a class="navbar-item" target="_blank" rel="noopener noreferrer" href="https://twitter.com/{{.Site.Params.twitter}}" aria-label="Twitter">
             <div>
                 {{ partial "ionicon" (dict "icon" "logo-twitter" )}}
             </div>
           </a>
           {{ end }}
 
-          <a class="navbar-item" x-data="darkMode()" x-on:click="change()">
+          <a class="navbar-item" x-data="darkMode()" x-on:click="change()" aria-label="Toggle dark mode">
               <div x-show="showBox">
                 {{ partial "ionicon" (dict "icon" "sunny" )}}
               </div>

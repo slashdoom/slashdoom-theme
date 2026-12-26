@@ -63,3 +63,25 @@ img.portrait {
     height: 340px;
     width: 340px
 }
+
+.content pre {
+    overflow-x: auto;
+}
+
+.content table {
+    display: block;
+    overflow-x: auto;
+    width: 100%;
+}
+
+.content table code {
+    white-space: nowrap;
+}
+
+.cheatsheet-toc {
+    margin-bottom: 1.25rem;
+}
+
+.cheatsheet-toc #TableOfContents ul {
+    margin-left: 1rem;
+}

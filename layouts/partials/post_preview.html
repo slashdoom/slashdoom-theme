@@ -37,7 +37,7 @@
   <div class="tags are-medium">
     {{ range .Params.tags }}
     <span class="tag is-normal is-primary">
-      <a class="has-text-link-light has-text-weight-semibold" href="{{ $.Site.LanguagePrefix | absURL }}tags/{{ . | urlize }}/">
+      <a class="has-text-link-light has-text-weight-semibold" href="{{ printf "tags/%s/" (. | urlize) | relLangURL }}">
         {{ . }}
       </a>
     </span>

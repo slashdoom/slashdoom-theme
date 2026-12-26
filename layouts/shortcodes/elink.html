@@ -1,5 +1,5 @@
-{{ $title := "TryFOSS.com" }}
-{{ $href := "https://tryfoss.com/" }}
+{{ $href := "" }}
+{{ $title := "" }}
 {{ if .IsNamedParams }}
     {{ if .Get "href" }}
         {{ $href = (.Get "href") }}
@@ -16,4 +16,7 @@
     {{ end }}
 {{ end }}
 {{ $inner := (.Inner) | safeHTML }}
-<a href="{{ $href }}" title="{{ $title }}" target="_blank" rel="noreferrer">{{ $inner }}</a>
+{{ if not $title }}
+    {{ $title = $href }}
+{{ end }}
+<a href="{{ $href }}" title="{{ $title }}" target="_blank" rel="noopener noreferrer">{{ $inner }}</a>

@@ -3,13 +3,17 @@
     <div class="column is-three-quarters">
         <section class="section">
             <div class="content">
-                {{ if eq .Type "post" }}
+                {{ $showMeta := or (in site.Params.mainSections .Type) (eq .Type "cheatsheets") }}
+                {{ if $showMeta }}
                     {{ partial "post_meta.html" . }}
+                    {{ with .Params.subtitle }}
+                    <p class="subtitle is-5 mt-2 mb-0">{{ . }}</p>
+                    {{ end }}
                     {{ if .Params.tags }}
                     <div class="tags are-medium mt-2 mb-0">
                         {{ range .Params.tags }}
                         <span class="tag is-normal is-primary">
-                            <a class="has-text-link-light has-text-weight-semibold" href="{{ $.Site.LanguagePrefix | absURL }}tags/{{ . | urlize }}/">
+                            <a class="has-text-link-light has-text-weight-semibold" href="{{ printf "tags/%s/" (. | urlize) | relLangURL }}">
                                 {{ . }}
                             </a>
                         </span>
@@ -18,9 +22,14 @@
                     {{ end }}
                 {{ end }}
                 <hr class="mb-1 mt-1"/>
+                {{ if and (eq .Type "cheatsheets") .TableOfContents }}
+                <nav class="cheatsheet-toc" aria-label="Cheatsheet contents">
+                    {{ .TableOfContents }}
+                </nav>
+                {{ end }}
                 {{ .Content }}
                 <hr class="mb-3 mt-0"/>
-                {{ if $.Param "socialShare" }}
+                {{ if and $showMeta ($.Param "socialShare") }}
                 <div class="list-inline footer-links">
                     {{ partial "share_links" . }}
                 </div>
@@ -31,15 +40,21 @@
     </div>
     <div class="column">
         <section class="section">
-            {{ if .Site.Params.showRelatedPosts }}
-            {{ range first 1 (where (where .Site.Pages ".Params.tags" "intersect" .Params.tags) "Permalink" "!=" .Permalink) }}
-                {{ $.Scratch.Set "has_related" true }}
+            {{ if eq .Type "cheatsheets" }}
+            <p class="title is-4">Cheatsheets</p>
+            {{ range (where site.RegularPages "Type" "cheatsheets").ByWeight }}
+            <p class="title is-7">
+                <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+            </p>
             {{ end }}
-
-            {{ if $.Scratch.Get "has_related" }}
+            {{ else }}
+            {{ if and .Site.Params.showRelatedPosts .Params.tags }}
+            {{ $relatedPool := where site.RegularPages "Type" "in" (slice "post" "tools" "cheatsheets") }}
+            {{ $related := where (where $relatedPool ".Params.tags" "intersect" .Params.tags) "Permalink" "!=" .Permalink }}
+            {{ with $related }}
             <p class="title is-4">Related Posts</p>
-            {{ $num_to_show := .Site.Params.related_content_limit | default 5 }}
-            {{ range first $num_to_show (where (where .Site.Pages ".Params.tags" "intersect" .Params.tags) "Permalink" "!=" .Permalink) }}
+            {{ $num_to_show := $.Site.Params.related_content_limit | default 5 }}
+            {{ range first $num_to_show . }}
             <p class="title is-7">
                 <a href="{{ .RelPermalink }}">{{ .Title }}</a>
             </p>
@@ -47,11 +62,12 @@
             {{ end }}
             {{ end }}
             <p class="title is-4">Latest Posts</p>
-            {{ $posts := .Site.GetPage "/post" }}
-            {{ range $posts.Data.Pages.ByPublishDate.Reverse  | first 20 }}
+            {{ $latest := where site.RegularPages "Type" "in" site.Params.mainSections }}
+            {{ range first 20 ($latest.ByPublishDate.Reverse) }}
             <p class="title is-7">
                 <a href="{{ .RelPermalink }}">{{ .Title }}</a>
             </p>
+            {{ end }}
             {{ end }}
         </section>
     </div>

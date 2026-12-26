@@ -5,12 +5,14 @@
       <div class="columns">
         <div class="column"></div>
         <div class="column is-half">
-          <table class="table is-narrow is-hoverable">
-            <tbody x-data="clickable()">
+          <table class="table is-narrow is-hoverable is-fullwidth">
+            <tbody>
               {{ range $key, $value := $data.Terms.ByCount }}
-              <tr x-bind:style="{ cursor: 'pointer' }" x-on:click="clicked('/tags/{{ $value.Name | urlize }}/')">
-                <th>{{ $value.Name }}</th>
-                <td align="right">
+              <tr>
+                <th>
+                  <a href="{{ $value.Page.RelPermalink }}">{{ $value.Page.Title }}</a>
+                </th>
+                <td class="has-text-right">
                   <span class="tag is-normal is-primary">
                     {{ $value.Count }}
                   </span>
@@ -25,4 +27,3 @@
     </div>
   </div>
 {{ end }}
-
